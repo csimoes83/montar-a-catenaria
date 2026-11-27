@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Montar a Catenária</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#0A1628;--panel:#10243F;--line:#1F3A5F;--text:#F3F5FA;--soft:#B5C3D9;--mute:#7288AA;--amber:#C9A227;--teal:#F2D675;--red:#E26D5A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif}
+.px{font-family:'Press Start 2P',monospace}
+.mono{font-family:'IBM Plex Mono',monospace}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 24px}
+.scan{position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.02) 0,rgba(255,255,255,.02) 1px,transparent 2px,transparent 3px)}
+.bars{display:flex;gap:10px;height:70px;align-items:flex-end}.bars i{display:block;width:5px;background:var(--amber);border-radius:1px}
+#title{position:relative}
+#title{min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.tt{font-size:clamp(18px,6vw,30px);line-height:1.6;color:var(--amber);text-shadow:3px 3px 0 #4a3a08;margin:0}
+.sub{font-size:11px;color:var(--soft);margin:0 0 8px}
+.btn{background:var(--amber);color:#0A1628;border:none;padding:15px 24px;font-family:'Press Start 2P',monospace;font-size:12px;cursor:pointer;border-radius:4px;box-shadow:0 5px 0 #6b5510}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #6b5510}
+.legend{font-size:11px;color:var(--soft);line-height:1.9;max-width:380px}
+.legend b{color:var(--amber);font-weight:500}
+#game{display:none}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.hb{background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:7px 9px}
+.hb .k{font-size:8px;color:var(--mute)}
+.hb .v{font-family:'Press Start 2P',monospace;font-size:12px;color:var(--teal);margin-top:4px}
+#line{width:100%;aspect-ratio:5/1.7;display:block;border-radius:8px;border:2px solid var(--line);background:#061021;margin-bottom:8px}
+.stage{display:grid;grid-template-columns:1fr 128px;gap:8px}
+#board{width:100%;aspect-ratio:10/18;display:block;border-radius:8px;border:2px solid var(--line);background:#050810;touch-action:none;background:#08142A}
+.side{display:flex;flex-direction:column;gap:8px}
+#next{width:100%;aspect-ratio:1/1;display:block;border-radius:8px;border:2px solid var(--line);background:#050810}
+.phase{background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:8px}
+.phase .k{font-size:8px;color:var(--mute)}
+.phase .n{font-size:12px;color:var(--amber);margin-top:4px;line-height:1.35;font-weight:600}
+.card{background:#0D1E36;border:2px solid var(--line);border-radius:8px;padding:8px;flex:1;min-height:120px}
+.card .k{font-size:8px;color:var(--mute)}
+.card .t{font-size:12px;color:var(--teal);font-weight:600;margin:5px 0 4px}
+.card .d{font-size:11.5px;color:var(--soft);line-height:1.45}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.pad button{background:var(--panel);border:2px solid var(--line);color:var(--text);border-radius:8px;padding:12px 0;font-family:'Press Start 2P',monospace;font-size:13px;cursor:pointer;touch-action:manipulation}
+.pad button:active{border-color:var(--amber)}
+#over{display:none;text-align:center;padding:30px 10px}
+#over .big{font-size:30px;color:var(--amber);margin:8px 0}
+#over p{color:var(--soft);font-size:13px;line-height:1.7;max-width:380px;margin:10px auto 20px}
+.cred{text-align:center;font-size:10px;color:var(--mute);margin-top:14px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="scan" aria-hidden="true"></div>
+<div class="wrap">
+  <section id="title">
+    <div class="bars" aria-hidden="true"><i style="height:100%"></i><i style="height:80%"></i><i style="height:100%"></i><i style="height:65%"></i><i style="height:100%"></i><i style="height:80%"></i><i style="height:100%"></i></div>
+    <p class="tt px">MONTAR A<br>CATENÁRIA</p>
+    <p class="sub mono">recrutamento e seleção · grupo dst · dte</p>
+    <button class="btn" id="start">▶ COMEÇAR A OBRA</button>
+    <div class="legend">
+      Encaixa as vigas e completa linhas: a cada linha, a via acende-se e o comboio avança.<br>
+      Cada linha completa ensina um conceito da matéria.<br>
+      <b>Postes</b> · <b>Fio de contacto</b> · <b>Alimentação</b> · <b>Pantógrafo</b><br>
+      Empresa · Análise de Funções · Recrutamento · Seleção
+    </div>
+    <p class="sub mono">← → mover · ↑ rodar · ↓ descer · espaço largar</p>
+  </section>
+
+  <section id="game">
+    <div class="hud">
+      <div class="hb"><div class="k mono">PONTOS</div><div class="v" id="sc">0</div></div>
+      <div class="hb"><div class="k mono">LINHAS</div><div class="v" id="ln">0/20</div></div>
+      <div class="hb"><div class="k mono">ETAPA</div><div class="v" id="lv">1/4</div></div>
+    </div>
+    <canvas id="line"></canvas>
+    <div class="stage">
+      <canvas id="board"></canvas>
+      <div class="side">
+        <canvas id="next"></canvas>
+        <div class="phase"><div class="k mono">A MONTAR</div><div class="n" id="ph">Postes: A Empresa</div></div>
+        <div class="card"><div class="k mono">CONCEITO DESBLOQUEADO</div><div class="t" id="ct">Completa uma linha</div><div class="d" id="cd">Cada linha que fechas revela um conceito de Recrutamento e Seleção.</div></div>
+      </div>
+    </div>
+    <div class="pad">
+      <button id="bL" aria-label="Esquerda">◀</button>
+      <button id="bR" aria-label="Rodar">⟳</button>
+      <button id="bD" aria-label="Descer">▼</button>
+      <button id="bX" aria-label="Direita">▶</button>
+      <button id="bH" aria-label="Largar">⤓</button>
+    </div>
+  </section>
+
+  <section id="over">
+    <div class="px" id="oTag" style="font-size:12px;color:var(--teal)">LINHA ELETRIFICADA</div>
+    <div class="big px" id="oSc">0</div>
+    <p id="oTx"></p>
+    <button class="btn" id="again">JOGAR DE NOVO</button>
+  </section>
+
+  <p class="cred">Recrutamento e Seleção · Grupo DST<br>Trabalho de grupo · ISLA Santarém</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- audio ---------- */
+var ax=null;function A(){if(!ax){try{ax=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}return ax;}
+function bp(f,d,t,v){var c=A();if(!c)return;try{var o=c.createOscillator(),g=c.createGain();o.type=t||"square";o.frequency.value=f;g.gain.value=v||.05;o.connect(g);g.connect(c.destination);var n=c.currentTime;g.gain.exponentialRampToValueAtTime(.0001,n+(d||.1));o.start(n);o.stop(n+(d||.1)+.02);}catch(e){}}
+function sMove(){bp(260,.03,"square",.03);} function sRot(){bp(420,.04,"square",.035);}
+function sLock(){bp(140,.07,"triangle",.06);}
+function sLine(n){for(var i=0;i<n;i++)(function(i){setTimeout(function(){bp(620+i*140,.1,"square",.05);},i*70);})(i);}
+function sStage(){[523,659,784,1047].forEach(function(f,i){setTimeout(function(){bp(f,.14,"square",.05);},i*100);});}
+function sOver(){[392,330,262].forEach(function(f,i){setTimeout(function(){bp(f,.22,"triangle",.06);},i*140);});}
+
+/* ---------- conteúdo da matéria ---------- */
+var STAGES=[
+ {name:"Postes: A Empresa", color:"#8EA6C8", concepts:[
+  ["Grupo DST","Grupo português de engenharia e construção, fundado em 1940 em Braga, hoje diversificado por seis áreas de atividade."],
+  ["Missão","Razão de ser da organização. No Grupo DST: construir projetos empresariais sustentáveis que acrescentem valor para a comunidade."],
+  ["Visão","Onde a organização quer chegar. No Grupo DST: construir com arte e engenho, como empreendedores renascentistas do século XXI."],
+  ["Valores","Princípios que orientam decisões. Nove no Grupo DST, de Respeito a Responsabilidade."],
+  ["Rigor","Valor DST: precisão, pontualidade e segurança em todos os procedimentos."],
+  ["Coragem","Valor assumido pela dte como assinatura: enfrentar situações difíceis e decidir em momentos complexos."],
+  ["Organigrama geral","Representação gráfica da estrutura global da organização e das relações entre as suas áreas."],
+  ["Organograma do departamento","Detalhe da estrutura de uma unidade concreta, com funções e linhas de reporte."],
+  ["Cultura organizacional","Conjunto de pressupostos, valores e práticas partilhados que moldam o comportamento das pessoas (Schein)."],
+  ["Building culture","Assinatura do grupo: construir com cultura. A leitura e a filosofia fazem parte do horário de trabalho."],
+  ["Top Employer","Certificação renovada em 2026 pelo quarto ano consecutivo. Reforça a atração de candidatos."],
+  ["Escola Industrial dst","Abriu em 2026 em Vila Verde, com seis cursos e 124 alunos: formar hoje quem se recruta amanhã."]
+ ]},
+ {name:"Fio de contacto: Análise de Funções", color:"#C9A227", concepts:[
+  ["Análise de funções","Processo de recolha e estudo de informação sobre as tarefas, responsabilidades e requisitos de um cargo."],
+  ["Descrição de funções","Documento que resulta da análise: objetivo, tarefas, responsabilidades e condições de trabalho."],
+  ["Principal objetivo","A razão de existir de uma função, expressa numa frase clara e mensurável."],
+  ["Competências gerais","Comportamentos transversais, como rigor, comunicação ou autonomia."],
+  ["Competências técnicas","Saberes específicos da função, como Excel ou SAP."],
+  ["Competências específicas","Requisitos próprios do contexto, como experiência em obra ou carta de condução."],
+  ["Perfil de funções","Retrato do candidato ideal que decorre da descrição da função."],
+  ["Técnico Adm. de Produção","Função analisada: controla consumos, horas de equipamentos e documentos de medição na obra."],
+  ["Observação direta","Método de análise de funções em que se observa o trabalho enquanto é executado."]
+ ]},
+ {name:"Alimentação: Recrutamento", color:"#4A86C5", concepts:[
+  ["Recrutamento","Conjunto de técnicas para atrair candidatos qualificados para uma vaga (Chiavenato)."],
+  ["Recrutamento interno","Preenchimento da vaga com trabalhadores da própria organização, por promoção ou mobilidade."],
+  ["Recrutamento externo","Procura de candidatos fora da organização, no mercado de trabalho."],
+  ["Recrutamento misto","Combinação das fontes interna e externa. Opção proposta para a função analisada."],
+  ["Fontes de recrutamento","Canais onde se encontram candidatos: plataformas, universidades, indicações, anúncios."],
+  ["Anúncio de emprego","Mensagem que apresenta a empresa, a função, os requisitos e a forma de candidatura."],
+  ["Employer branding","Imagem da empresa enquanto empregador. A certificação Top Employer reforça-a."],
+  ["Curriculum Vitae","Documento em que o candidato apresenta formação, experiência e competências."],
+  ["Escola dst","Estrutura de formação interna do grupo, que favorece a mobilidade e o recrutamento interno."],
+  ["Salário mínimo interno","Em 2026 o grupo fixou um mínimo de 1 076 euros líquidos: um argumento forte de atração."]
+ ]},
+ {name:"Pantógrafo: Seleção", color:"#F2D675", concepts:[
+  ["Seleção","Escolha, entre os recrutados, do candidato mais adequado à função e à cultura da empresa."],
+  ["Triagem curricular","Primeira filtragem das candidaturas face aos requisitos do perfil."],
+  ["Entrevista estruturada","Perguntas definidas previamente e iguais para todos, o que aumenta a comparabilidade."],
+  ["Entrevista comportamental","Pede exemplos concretos do passado para prever comportamentos futuros."],
+  ["Equipa de entrevistadores","Pode ser interna, externa ou mista. Mista na proposta para a dte."],
+  ["Efeito de halo","Erro de avaliação em que uma característica positiva contamina a avaliação global."],
+  ["Testes psicotécnicos","Provas que medem aptidões cognitivas, raciocínio ou traços de personalidade."],
+  ["Período experimental","Fase inicial do contrato em que ambas as partes avaliam a adequação."],
+  ["Acolhimento e integração","Processo de receber e integrar o novo trabalhador na equipa e na cultura."],
+  ["Entrevista de saída","Perceber porque sai cada trabalhador. A informação melhora a descrição de funções e o próximo recrutamento."]
+ ]}
+];
+var LINES_PER_STAGE=5, GOAL=20;
+
+/* ---------- peças ---------- */
+var SH={I:[[1,1,1,1]],O:[[1,1],[1,1]],T:[[0,1,0],[1,1,1]],L:[[1,0],[1,0],[1,1]],J:[[0,1],[0,1],[1,1]],S:[[0,1,1],[1,1,0]],Z:[[1,1,0],[0,1,1]]};
+var KEYS=Object.keys(SH);
+var COLS=10,ROWS=18;
+var bc=document.getElementById("board"),bx=bc.getContext("2d");
+var nc=document.getElementById("next"),nx=nc.getContext("2d");
+var lc=document.getElementById("line"),lx=lc.getContext("2d");
+var grid,cur,nxt,score,lines,stage,dropMs,acc,last,run,flash,conceptIdx;
+
+function fit(cv,ctx){var r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);return {w:r.width,h:r.height};}
+var BS,NS,LS;
+function resize(){BS=fit(bc,bx);NS=fit(nc,nx);LS=fit(lc,lx);drawAll();}
+window.addEventListener("resize",function(){if(run)resize();});
+
+function rot(m){var r=[];for(var x=0;x<m[0].length;x++){r[x]=[];for(var y=m.length-1;y>=0;y--)r[x].push(m[y][x]);}return r;}
+function piece(){var k=KEYS[Math.floor(Math.random()*KEYS.length)];return {m:SH[k].map(function(r){return r.slice();}),x:3,y:0,c:STAGES[stage].color};}
+function hit(m,px,py){for(var y=0;y<m.length;y++)for(var x=0;x<m[y].length;x++){if(!m[y][x])continue;var gx=px+x,gy=py+y;if(gx<0||gx>=COLS||gy>=ROWS)return true;if(gy>=0&&grid[gy][gx])return true;}return false;}
+
+function reset(){grid=[];for(var i=0;i<ROWS;i++){grid.push(new Array(COLS).fill(0));}score=0;lines=0;stage=0;dropMs=700;acc=0;flash=[];vis=0;boom=0;conceptIdx=[0,0,0,0];cur=piece();nxt=piece();}
+
+function lock(){cur.m.forEach(function(r,y){r.forEach(function(v,x){if(v&&cur.y+y>=0)grid[cur.y+y][cur.x+x]=cur.c;});});sLock();
+  var cleared=[];for(var y=ROWS-1;y>=0;y--){if(grid[y].every(function(v){return v;})){cleared.push(y);}}
+  if(cleared.length){cleared.forEach(function(y){flash.push({y:y,t:12});});
+    setTimeout(function(){grid=grid.filter(function(r){return !r.every(function(v){return v;});});while(grid.length<ROWS)grid.unshift(new Array(COLS).fill(0));},120);
+    sLine(cleared.length);boom=30;
+    score+=[0,100,300,500,800][cleared.length]*(stage+1);
+    var before=stage; lines+=cleared.length;
+    for(var i=0;i<cleared.length;i++)showConcept();
+    stage=Math.min(3,Math.floor(lines/LINES_PER_STAGE));
+    if(stage!==before){sStage();dropMs=Math.max(180,700-stage*150);document.getElementById("ph").textContent=STAGES[stage].name;}
+    if(lines>=GOAL){end(true);return;}
+  }
+  cur=nxt;cur.c=STAGES[stage].color;nxt=piece();
+  if(hit(cur.m,cur.x,cur.y)){end(false);}
+  hud();
+}
+function showConcept(){var s=STAGES[stage],i=conceptIdx[stage]%s.concepts.length;conceptIdx[stage]++;var c=s.concepts[i];document.getElementById("ct").textContent=c[0];document.getElementById("cd").textContent=c[1];}
+function hud(){document.getElementById("sc").textContent=score;document.getElementById("ln").textContent=Math.min(lines,GOAL)+"/"+GOAL;document.getElementById("lv").textContent=(stage+1)+"/4";}
+
+function move(dx){if(!run)return;if(!hit(cur.m,cur.x+dx,cur.y)){cur.x+=dx;sMove();drawAll();}}
+function rotate(){if(!run)return;var r=rot(cur.m);var kicks=[0,-1,1,-2,2];for(var i=0;i<kicks.length;i++){if(!hit(r,cur.x+kicks[i],cur.y)){cur.m=r;cur.x+=kicks[i];sRot();drawAll();return;}}}
+function down(){if(!run)return;if(!hit(cur.m,cur.x,cur.y+1)){cur.y++;score+=1;}else lock();hud();drawAll();}
+function drop(){if(!run)return;while(!hit(cur.m,cur.x,cur.y+1)){cur.y++;score+=2;}lock();hud();drawAll();}
+
+/* ---------- desenho ---------- */
+function beam(ctx,x,y,s,col){ctx.fillStyle=col;ctx.fillRect(x+1,y+1,s-2,s-2);ctx.fillStyle="rgba(0,0,0,.28)";ctx.fillRect(x+1,y+s*.62,s-2,s*.38-1);ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=1;ctx.strokeRect(x+2.5,y+2.5,s-5,s-5);ctx.fillStyle="rgba(10,15,25,.7)";var r=Math.max(1.4,s*.07);[[.22,.22],[.78,.22],[.22,.78],[.78,.78]].forEach(function(p){ctx.beginPath();ctx.arc(x+s*p[0],y+s*p[1],r,0,7);ctx.fill();});ctx.strokeStyle="rgba(10,15,25,.45)";ctx.beginPath();ctx.moveTo(x+s*.22,y+s*.22);ctx.lineTo(x+s*.78,y+s*.78);ctx.moveTo(x+s*.78,y+s*.22);ctx.lineTo(x+s*.22,y+s*.78);ctx.stroke();}
+function drawBoard(){var s=BS.w/COLS;bx.clearRect(0,0,BS.w,BS.h);
+  bx.strokeStyle="rgba(201,162,39,.07)";for(var x=0;x<=COLS;x++){bx.beginPath();bx.moveTo(x*s,0);bx.lineTo(x*s,ROWS*s);bx.stroke();}for(var y=0;y<=ROWS;y++){bx.beginPath();bx.moveTo(0,y*s);bx.lineTo(COLS*s,y*s);bx.stroke();}
+  for(y=0;y<ROWS;y++)for(x=0;x<COLS;x++)if(grid[y][x])beam(bx,x*s,y*s,s,grid[y][x]);
+  if(run){var gy=cur.y;while(!hit(cur.m,cur.x,gy+1))gy++;bx.globalAlpha=.18;cur.m.forEach(function(r,yy){r.forEach(function(v,xx){if(v)beam(bx,(cur.x+xx)*s,(gy+yy)*s,s,cur.c);});});bx.globalAlpha=1;
+    cur.m.forEach(function(r,yy){r.forEach(function(v,xx){if(v&&cur.y+yy>=0)beam(bx,(cur.x+xx)*s,(cur.y+yy)*s,s,cur.c);});});}
+  flash=flash.filter(function(f){f.t--;bx.fillStyle="rgba(242,214,117,"+(f.t/12).toFixed(2)+")";bx.fillRect(0,f.y*s,COLS*s,s);return f.t>0;});}
+function drawNext(){nx.clearRect(0,0,NS.w,NS.h);var m=nxt.m,s=Math.min(NS.w,NS.h)/5,ox=(NS.w-m[0].length*s)/2,oy=(NS.h-m.length*s)/2;m.forEach(function(r,y){r.forEach(function(v,x){if(v)beam(nx,ox+x*s,oy+y*s,s,STAGES[stage].color);});});nx.fillStyle="#7288AA";nx.font="8px 'IBM Plex Mono',monospace";nx.fillText("PRÓXIMA",6,12);}
+var vis=0,boom=0,stars=null;
+function drawLine(){var W=LS.w,H=LS.h,L=lx;L.clearRect(0,0,W,H);
+  var target=Math.min(lines||0,GOAL);vis+=(target-vis)*.06;if(Math.abs(target-vis)<.002)vis=target;var p=vis/GOAL;
+  var sky=L.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#050C1A");sky.addColorStop(1,"#0C1D38");L.fillStyle=sky;L.fillRect(0,0,W,H);
+  if(!stars){stars=[];for(var k=0;k<40;k++)stars.push([Math.random(),Math.random()*.5,Math.random()]);}
+  stars.forEach(function(st){L.fillStyle="rgba(255,255,255,"+(.15+st[2]*.35*(1-p*.6))+")";L.fillRect(st[0]*W,st[1]*H,1.2,1.2);});
+  var gy=H*.84,top=H*.2,cw=H*.3,poles=8,span=W/poles;
+  /* carris */
+  L.fillStyle="#1A2A44";for(var x=0;x<W;x+=10)L.fillRect(x,gy+3,6,4);L.strokeStyle="#4B5E80";L.lineWidth=2;L.beginPath();L.moveTo(0,gy);L.lineTo(W,gy);L.moveTo(0,gy+3);L.lineTo(W,gy+3);L.stroke();
+  /* subestação (acende na etapa 3) */
+  var subOn=vis>=LINES_PER_STAGE*2;L.fillStyle=subOn?"#16335A":"#101B2E";L.fillRect(4,gy-H*.26,W*.07,H*.26);L.strokeStyle=subOn?"#C9A227":"#22324D";L.lineWidth=1.5;L.strokeRect(4,gy-H*.26,W*.07,H*.26);
+  if(subOn){L.fillStyle="#F2D675";L.font="bold "+Math.round(H*.12)+"px sans-serif";L.fillText("⚡",4+W*.012,gy-H*.08);}
+  /* postes: acendem um a um */
+  var lit=p*poles;
+  for(var i=0;i<poles;i++){var px=span*(i+.6),on=lit>i+.5,part=Math.max(0,Math.min(1,lit-i));
+    L.strokeStyle=on?"#C9A227":"#1E2B42";L.lineWidth=4;L.beginPath();L.moveTo(px,gy);L.lineTo(px,top);L.stroke();
+    L.lineWidth=2;L.beginPath();L.moveTo(px,top+4);L.lineTo(px-span*.3,top+8);L.moveTo(px,top+cw*.55);L.lineTo(px-span*.3,top+cw*.5);L.stroke();
+    if(part>0){var g=L.createRadialGradient(px,top,0,px,top,H*.22);g.addColorStop(0,"rgba(242,214,117,"+(.55*part)+")");g.addColorStop(1,"rgba(242,214,117,0)");L.fillStyle=g;L.beginPath();L.arc(px,top,H*.22,0,7);L.fill();
+      L.fillStyle="rgba(255,240,190,"+part+")";L.beginPath();L.arc(px,top-2,3,0,7);L.fill();}}
+  /* fio: estende-se até ao último poste aceso */
+  var wEnd=Math.min(W,span*(lit+.6));if(lit>.5){var gl=.5+.5*Math.sin(Date.now()/300);
+    L.strokeStyle="rgba(242,214,117,"+(.75+gl*.25)+")";L.shadowColor="#F2D675";L.shadowBlur=8;L.lineWidth=1.8;L.beginPath();
+    for(var x2=span*.3;x2<=wEnd;x2+=3){var t=((x2-span*.6)%span+span)%span/span;L.lineTo(x2,top+8+Math.sin(Math.PI*t)*cw*.25);}L.stroke();
+    L.beginPath();L.moveTo(span*.3,top+cw*.5);L.lineTo(wEnd,top+cw*.5);L.stroke();L.shadowBlur=0;}
+  /* comboio: avança com as linhas; janelas acendem */
+  var tw=W*.24,th=H*.2,tx=W*.02+(W-tw-W*.04)*p,ty=gy-th-4,cy=top+cw*.5;
+  if(p>0){var beam=L.createLinearGradient(tx+tw,0,tx+tw+W*.2,0);beam.addColorStop(0,"rgba(255,236,170,.45)");beam.addColorStop(1,"rgba(255,236,170,0)");L.fillStyle=beam;L.beginPath();L.moveTo(tx+tw,ty+th*.55);L.lineTo(tx+tw+W*.2,ty+th*.1);L.lineTo(tx+tw+W*.2,ty+th*1.05);L.closePath();L.fill();}
+  L.fillStyle="#1F3A5F";L.beginPath();L.moveTo(tx,ty+th);L.lineTo(tx,ty+4);L.lineTo(tx+tw-th*.5,ty+4);L.quadraticCurveTo(tx+tw,ty+4,tx+tw,ty+th);L.closePath();L.fill();
+  L.fillStyle="#C9A227";L.fillRect(tx,ty+th*.72,tw,2);
+  var wins=6,litW=Math.round(p*wins);for(var w=0;w<wins;w++){L.fillStyle=w<litW?"#F2D675":"#0E1A2E";L.fillRect(tx+6+w*(tw-th*.6)/wins,ty+th*.25,(tw-th*.6)/wins-4,th*.3);}
+  L.fillStyle=p>0?"#FFF3C4":"#33425C";L.beginPath();L.arc(tx+tw-3,ty+th*.6,2.5,0,7);L.fill();
+  var pxm=tx+tw*.45,pUp=lit>0&&tx+tw*.45<=wEnd;L.strokeStyle="#8EA6C8";L.lineWidth=1.5;L.beginPath();L.moveTo(pxm-8,ty+4);L.lineTo(pxm,pUp?cy:ty-6);L.lineTo(pxm+8,ty+4);L.moveTo(pxm-6,pUp?cy:ty-6);L.lineTo(pxm+6,pUp?cy:ty-6);L.stroke();
+  if(pUp&&Math.random()<.35){L.fillStyle="#FFFFFF";L.beginPath();L.arc(pxm+(Math.random()*6-3),cy,1.5+Math.random()*2,0,7);L.fill();}
+  if(boom>0){L.fillStyle="rgba(242,214,117,"+(boom/30*.35)+")";L.fillRect(0,0,W,H);boom--;}
+  L.fillStyle="#F2D675";L.font="9px 'IBM Plex Mono',monospace";L.fillText("LINHA "+Math.round(p*100)+"% ELETRIFICADA",8,13);}
+function drawAll(){if(!BS)return;drawBoard();drawNext();drawLine();}
+
+function loop(t){if(!run)return;if(!last)last=t;var dt=t-last;last=t;acc+=dt;if(acc>dropMs){acc=0;if(!hit(cur.m,cur.x,cur.y+1))cur.y++;else lock();}drawAll();requestAnimationFrame(loop);}
+
+function start(){A();reset();document.getElementById("title").style.display="none";document.getElementById("over").style.display="none";document.getElementById("game").style.display="block";document.getElementById("ph").textContent=STAGES[0].name;document.getElementById("ct").textContent="Completa uma linha";document.getElementById("cd").textContent="Cada linha que fechas revela um conceito de Recrutamento e Seleção.";run=true;last=0;resize();hud();sStage();requestAnimationFrame(loop);}
+function end(win){run=false;win?sStage():sOver();document.getElementById("game").style.display="none";var o=document.getElementById("over");o.style.display="block";document.getElementById("oSc").textContent=score;
+  if(win){document.getElementById("oTag").textContent="LINHA ELETRIFICADA";document.getElementById("oTx").textContent="Postes montados, fio esticado, alimentação ligada e pantógrafo em contacto. A empresa, a análise de funções, o recrutamento e a seleção funcionam como um só sistema: a contratação certa põe o comboio a andar.";}
+  else{document.getElementById("oTag").textContent="OBRA INTERROMPIDA";document.getElementById("oTx").textContent="Chegaste à etapa "+(stage+1)+" de 4: "+STAGES[stage].name+". Sem uma base sólida, o processo de seleção não chega à contratação. Tenta outra vez.";}}
+
+
+document.getElementById("start").onclick=start;document.getElementById("again").onclick=start;
+document.addEventListener("keydown",function(e){if(!run)return;var k=e.key;if(k==="ArrowLeft"){move(-1);e.preventDefault();}else if(k==="ArrowRight"){move(1);e.preventDefault();}else if(k==="ArrowUp"){rotate();e.preventDefault();}else if(k==="ArrowDown"){down();e.preventDefault();}else if(k===" "){drop();e.preventDefault();}});
+function hold(id,fn){var el=document.getElementById(id),iv=null;el.addEventListener("pointerdown",function(e){e.preventDefault();fn();clearInterval(iv);iv=setInterval(fn,130);});["pointerup","pointerleave","pointercancel"].forEach(function(ev){el.addEventListener(ev,function(){clearInterval(iv);});});}
+hold("bL",function(){move(-1);});hold("bX",function(){move(1);});hold("bD",down);
+document.getElementById("bR").addEventListener("pointerdown",function(e){e.preventDefault();rotate();});
+document.getElementById("bH").addEventListener("pointerdown",function(e){e.preventDefault();drop();});
+var sx=null,sy=null;bc.addEventListener("pointerdown",function(e){sx=e.clientX;sy=e.clientY;});bc.addEventListener("pointerup",function(e){if(sx===null)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)<12&&Math.abs(dy)<12)rotate();else if(Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);else if(dy>0)drop();sx=null;});
+})();
+</script>
+</body>
+</html>
